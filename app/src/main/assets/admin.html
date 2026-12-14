@@ -393,8 +393,8 @@
       document.getElementById('stCounts').textContent = `${st.videoCount} videos (${st.kidsCount} Niño • ${st.moviesCount} Pelis)`;
       document.getElementById('stLibSize').textContent = `Ocupan ${fmtBytes(st.libraryBytes)}`;
 
-      document.getElementById('stIp').textContent = `${st.ipAddress}:${st.port}`;
-      document.getElementById('stNet').textContent = st.hasInternet ? 'Internet / Hotspot: Activo' : 'Modo Offline (sin internet)';
+      document.getElementById('stIp').textContent = 'carcinema.local:8080/admin';
+      document.getElementById('stNet').textContent = `IP: ${st.ipAddress}:${st.port} • ${st.hasInternet ? 'Hotspot/Internet ON' : 'Offline'}`;
 
       renderVideos();
       renderYoutube();

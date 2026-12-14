@@ -650,6 +650,7 @@ class CinemaHttpServer(
         return JSONObject().apply {
             put("ipAddress", s.ipAddress)
             put("port", s.port)
+            put("mdnsUrl", "http://${MdnsResponder.DEFAULT_HOSTNAME}:${s.port}/admin")
             put("adminUrl", "http://${s.ipAddress}:${s.port}/admin")
             put("carUrl", "http://127.0.0.1:${s.port}/")
             put("hasInternet", s.hasInternet)

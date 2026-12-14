@@ -551,13 +551,35 @@
 
       <div class="right-pills">
         <div id="netStatusPill" class="status-pill">● Offline listo</div>
-        <a href="/admin" class="admin-icon-btn" title="Panel Admin">⚙️</a>
+        <button class="admin-icon-btn" title="Conexión y Panel Admin" onclick="openInfoModal()">⚙️</button>
       </div>
     </header>
 
     <main id="content" class="main">
       <!-- Rendered dynamically -->
     </main>
+  </div>
+
+  <!-- CONNECTION / ADMIN INFO MODAL ON 8" SCREEN -->
+  <div id="infoModal" onclick="closeInfoModal()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:90; align-items:center; justify-content:center; padding:18px; backdrop-filter:blur(8px);">
+    <div onclick="event.stopPropagation()" style="width:100%; max-width:540px; background:#131b2c; border:1px solid rgba(255,255,255,0.16); border-radius:22px; padding:22px; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div style="font-size:19px; font-weight:800;">📱 Subir videos desde tu teléfono</div>
+        <button onclick="closeInfoModal()" class="p-pill" style="padding:7px 14px;">✕</button>
+      </div>
+      <div style="font-size:13px; color:#94a3b8; margin-bottom:10px;">
+        Abre esta dirección en Chrome de tu <strong>Pixel 7 Pro</strong> (en el mismo Wi-Fi o Hotspot):
+      </div>
+      <div id="infoMdns" class="url-chip" style="display:block; text-align:center; font-size:17px; margin-bottom:8px;">http://carcinema.local:8080/admin</div>
+      <div id="infoIpFallback" style="font-size:13px; color:#cbd5e1; text-align:center; font-family:ui-monospace,SFMono-Regular,monospace; margin-bottom:14px;">IP directa: http://127.0.0.1:8080/admin</div>
+      <div id="infoTelemetry" style="display:flex; justify-content:space-around; gap:10px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:12px; font-size:13px; color:#e2e8f0; margin-bottom:16px;">
+        —
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+        <button class="action-btn secondary" onclick="scanNow(); closeInfoModal();">🔄 Escanear carpetas</button>
+        <a href="/admin" class="action-btn" style="text-decoration:none;">Abrir /admin aquí</a>
+      </div>
+    </div>
   </div>
 
   <!-- FULLSCREEN VIDEO / YOUTUBE PLAYER -->
@@ -606,7 +628,7 @@
     let currentTab = 'kids';
     let videos = [];
     let youtubeFavs = [];
-    let deviceStatus = { hasInternet: false, adminUrl: 'http://127.0.0.1:8080/admin' };
+    let deviceStatus = { hasInternet: false, mdnsUrl: 'http://carcinema.local:8080/admin', adminUrl: 'http://127.0.0.1:8080/admin' };
 
     let activeVideo = null;
     let isYoutubeMode = false;
@@ -701,8 +723,9 @@
           <div class="empty-box">
             <div class="empty-emoji">${currentTab === 'kids' ? '🧸' : '🎬'}</div>
             <h2>Aún no hay videos en "${label}"</h2>
-            <p>Desde tu Pixel 7 Pro o computadora (en el mismo Wi-Fi), abre el Panel Admin para subir tus películas y caricaturas al Pixel 4 XL sin tocar su pantalla:</p>
-            <div class="url-chip">${esc(deviceStatus.adminUrl)}</div><br/>
+            <p>Desde Chrome en tu <strong>Pixel 7 Pro</strong> (en el mismo Wi-Fi o Hotspot), abre esta dirección para subir tus videos sin tocar el Pixel 4 XL:</p>
+            <div class="url-chip">${esc(deviceStatus.mdnsUrl || 'http://carcinema.local:8080/admin')}</div>
+            <div style="font-size:12px; color:#94a3b8; margin-bottom:14px; font-family:ui-monospace,monospace;">Respaldo IP: ${esc(deviceStatus.adminUrl)}</div>
             <button class="action-btn" onclick="scanNow()">🔄 Escanear carpetas locales</button>
             <a href="/admin" class="action-btn secondary" style="text-decoration:none; display:inline-block;">Abrir Panel Admin</a>
           </div>
@@ -1063,6 +1086,27 @@
       ytFrame.src = 'about:blank';
       playerOverlay.classList.remove('open');
       loadAll();
+    }
+
+    async function openInfoModal() {
+      try {
+        const res = await fetch('/api/status');
+        deviceStatus = await res.json();
+      } catch (_) {}
+      document.getElementById('infoMdns').textContent =
+        deviceStatus.mdnsUrl || 'http://carcinema.local:8080/admin';
+      document.getElementById('infoIpFallback').textContent =
+        'IP directa: ' + (deviceStatus.adminUrl || 'http://127.0.0.1:8080/admin');
+      const bat = deviceStatus.batteryPercent >= 0 ? `${deviceStatus.batteryPercent}%` : '—';
+      const temp = Number(deviceStatus.batteryTempC || 0).toFixed(1) + ' °C';
+      const freeGb = ((deviceStatus.freeBytes || 0) / (1024 * 1024 * 1024)).toFixed(1) + ' GB libres';
+      document.getElementById('infoTelemetry').innerHTML =
+        `<span>🔋 ${bat}</span><span>🌡️ ${temp}</span><span>💾 ${freeGb}</span>`;
+      document.getElementById('infoModal').style.display = 'flex';
+    }
+
+    function closeInfoModal() {
+      document.getElementById('infoModal').style.display = 'none';
     }
 
     loadAll();
