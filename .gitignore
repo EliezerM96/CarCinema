@@ -9,8 +9,9 @@ local.properties
 captures/
 .cxx/
 
-# Packaged artifacts (distributed via GitHub Releases)
+# Packaged artifacts
 *.apk
+!release/CarCinema.apk
 *.zip
 
 # OS files

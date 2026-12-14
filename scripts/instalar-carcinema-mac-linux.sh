@@ -3,6 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APK_PATH="$SCRIPT_DIR/../app/build/outputs/apk/release/app-release.apk"
+[ -f "$APK_PATH" ] || APK_PATH="$SCRIPT_DIR/../release/CarCinema.apk"
 [ -f "$APK_PATH" ] || APK_PATH="$SCRIPT_DIR/CarCinema.apk"
 
 if [ ! -f "$APK_PATH" ]; then

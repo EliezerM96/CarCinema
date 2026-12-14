@@ -6,6 +6,7 @@ echo ============================================
 echo.
 
 set APK_PATH=%~dp0..\app\build\outputs\apk\release\app-release.apk
+if not exist "%APK_PATH%" set APK_PATH=%~dp0..\release\CarCinema.apk
 if not exist "%APK_PATH%" set APK_PATH=%~dp0CarCinema.apk
 
 if not exist "%APK_PATH%" (
