@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CarCinema — Pantalla 8"</title>
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --bg-grad: radial-gradient(circle at 20% 0%, #162138 0%, #0b101b 55%, #070a10 100%);
+      --card: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(255, 255, 255, 0.11);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #2563eb;
+      --blue-bright: #3b82f6;
+      --amber: #f59e0b;
+      --red: #dc2626;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg-grad);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(6, 9, 15, 0.72);
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 4px 14px rgba(37,99,235,0.45);
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 999px;
+      padding: 5px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:active { transform: scale(0.96); }
+    .tab-btn.active-kids {
+      background: var(--amber);
+      color: #090d16;
+      box-shadow: 0 4px 16px rgba(245,158,11,0.35);
+    }
+    .tab-btn.active-movies {
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(37,99,235,0.4);
+    }
+    .tab-btn.active-youtube {
+      background: var(--red);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(220,38,38,0.4);
+    }
+    .tab-count {
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.22);
+      font-weight: 700;
+    }
+
+    .right-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(16,185,129,0.35);
+      background: rgba(16,185,129,0.14);
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+    .status-pill.offline {
+      border-color: rgba(245,158,11,0.35);
+      background: rgba(245,158,11,0.14);
+      color: #fcd34d;
+    }
+    .admin-icon-btn {
+      width: 40px; height: 40px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      color: #cbd5e1;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none;
+    }
+
+    /* MAIN CONTENT */
+    .main {
+      flex: 1;
+      padding: 18px 20px 28px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin: 0 0 12px;
+      letter-spacing: 0.01em;
+    }
+
+    /* CONTINUE WATCHING CARD */
+    .resume-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      border-radius: 20px;
+      background: linear-gradient(95deg, rgba(37,99,235,0.22) 0%, rgba(255,255,255,0.06) 100%);
+      border: 1px solid rgba(96,165,250,0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .resume-card:active { transform: scale(0.99); }
+    .resume-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+      flex: 1;
+    }
+    .resume-thumb {
+      width: 136px; height: 78px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px;
+    }
+    .resume-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .resume-info { min-width: 0; flex: 1; }
+    .resume-title {
+      font-size: 19px; font-weight: 800; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+    .resume-sub { font-size: 13px; color: #cbd5e1; margin-bottom: 8px; }
+    .progress-track {
+      width: 100%; max-width: 380px; height: 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #60a5fa);
+      border-radius: 999px;
+    }
+    .resume-btn {
+      border: 0;
+      background: var(--blue);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 14px 26px;
+      border-radius: 999px;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 6px 20px rgba(37,99,235,0.45);
+    }
+
+    /* VIDEO GRID */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 0;
+      color: inherit;
+    }
+    .card:hover { border-color: rgba(96,165,250,0.55); }
+    .card:active { transform: scale(0.97); }
+    .card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      position: relative;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 46px;
+      overflow: hidden;
+    }
+    .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge-dur {
+      position: absolute; bottom: 8px; right: 8px;
+      background: rgba(0,0,0,0.75);
+      color: #fff;
+      font-size: 12px; font-weight: 700;
+      padding: 3px 8px; border-radius: 8px;
+    }
+    .badge-top {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(0,0,0,0.68);
+      color: #fff;
+      font-size: 12px; font-weight: 700;
+      padding: 3px 9px; border-radius: 8px;
+    }
+    .card-prog {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
+      background: rgba(0,0,0,0.45);
+    }
+    .card-prog > div { height: 100%; background: #3b82f6; }
+    .card-body { padding: 12px 14px 14px; }
+    .card-title {
+      font-size: 16px; font-weight: 700; color: #fff;
+      line-height: 1.25;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-meta { font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+    /* YOUTUBE BANNER */
+    .yt-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      border-radius: 18px;
+      background: linear-gradient(95deg, rgba(220,38,38,0.28), rgba(20,10,12,0.8));
+      border: 1px solid rgba(239,68,68,0.38);
+    }
+    .yt-banner-title { font-size: 18px; font-weight: 800; color: #fff; }
+    .yt-open-btn {
+      border: 0;
+      background: var(--red);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 13px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(220,38,38,0.4);
+    }
+
+    /* EMPTY & OFFLINE BOX */
+    .empty-box {
+      padding: 40px 24px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.04);
+      border: 1px dashed rgba(255,255,255,0.16);
+      text-align: center;
+      max-width: 640px;
+      margin: 24px auto;
+    }
+    .empty-emoji { font-size: 48px; margin-bottom: 10px; }
+    .empty-box h2 { margin: 0 0 8px; font-size: 20px; }
+    .empty-box p { margin: 0 0 18px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+    .url-chip {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(37,99,235,0.18);
+      border: 1px solid rgba(96,165,250,0.4);
+      color: #93c5fd;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .action-btn {
+      border: 0;
+      background: var(--blue);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 14px;
+      cursor: pointer;
+      margin: 4px;
+    }
+    .action-btn.secondary {
+      background: rgba(255,255,255,0.12);
+    }
+
+    /* FULLSCREEN VIDEO PLAYER */
+    .player-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+    }
+    .player-overlay.open { display: flex; }
+    .player-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      overflow: hidden;
+    }
+    #videoEl {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+    #ytFrame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: none;
+    }
+
+    .player-top, .player-bottom {
+      position: absolute;
+      left: 0; right: 0;
+      z-index: 10;
+      transition: opacity 0.25s ease;
+    }
+    .player-top {
+      top: 0;
+      padding: 14px 18px 26px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .player-bottom {
+      bottom: 0;
+      padding: 28px 18px 16px;
+      background: linear-gradient(0deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0) 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .controls-hidden .player-top,
+    .controls-hidden .player-bottom {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .p-pill {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15,23,42,0.72);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .p-pill.amber {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #0a0e17;
+    }
+    .p-pill.green {
+      background: rgba(16,185,129,0.24);
+      border-color: rgba(16,185,129,0.55);
+      color: #6ee7b7;
+    }
+    .p-pill.active {
+      background: var(--blue);
+      border-color: var(--blue-bright);
+    }
+
+    .p-title-wrap { min-width: 0; flex: 1; }
+    .p-title {
+      font-size: 17px; font-weight: 800; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .p-sub { font-size: 12px; color: #cbd5e1; }
+
+    .scrub-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .scrub-row input[type=range] {
+      flex: 1;
+      height: 8px;
+      accent-color: #3b82f6;
+      cursor: pointer;
+    }
+
+    .transport-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .transport-center {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 auto;
+    }
+    .t-btn {
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 13px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 52px;
+    }
+    .t-btn:active { transform: scale(0.95); }
+    .t-play {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--blue-bright);
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(59,130,246,0.5);
+    }
+
+    /* KID LOCK OVERLAY */
+    .kid-lock-bar {
+      position: absolute;
+      bottom: 14px; right: 14px;
+      z-index: 25;
+      display: none;
+    }
+    .kid-lock-bar.open { display: block; }
+    .unlock-btn {
+      border: 2px solid var(--amber);
+      background: rgba(0,0,0,0.75);
+      color: #fde68a;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      .topbar { padding: 10px 12px; flex-wrap: wrap; }
+      .brand-text { display: none; }
+      .tab-btn { padding: 8px 13px; font-size: 14px; }
+      .resume-card { flex-direction: column; align-items: stretch; }
+      .resume-btn { width: 100%; }
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🎬</div>
+        <span class="brand-text">CarCinema</span>
+      </div>
+
+      <nav class="tabs">
+        <button id="tabKids" class="tab-btn active-kids" onclick="setTab('kids')">
+          🧸 Niño <span id="cntKids" class="tab-count">0</span>
+        </button>
+        <button id="tabMovies" class="tab-btn" onclick="setTab('movies')">
+          🎬 Películas <span id="cntMovies" class="tab-count">0</span>
+        </button>
+        <button id="tabYoutube" class="tab-btn" onclick="setTab('youtube')">
+          ▶️ YouTube
+        </button>
+      </nav>
+
+      <div class="right-pills">
+        <div id="netStatusPill" class="status-pill">● Offline listo</div>
+        <a href="/admin" class="admin-icon-btn" title="Panel Admin">⚙️</a>
+      </div>
+    </header>
+
+    <main id="content" class="main">
+      <!-- Rendered dynamically -->
+    </main>
+  </div>
+
+  <!-- FULLSCREEN VIDEO / YOUTUBE PLAYER -->
+  <div id="playerOverlay" class="player-overlay">
+    <div id="playerStage" class="player-stage" onclick="onStageTap()">
+      <video id="videoEl" playsinline preload="metadata"></video>
+      <iframe id="ytFrame" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+
+      <div id="playerTop" class="player-top" onclick="event.stopPropagation()">
+        <button class="p-pill" onclick="closePlayer()">← Catálogo</button>
+        <div class="p-title-wrap">
+          <div id="pTitle" class="p-title">Cargando…</div>
+          <div id="pSub" class="p-sub">Local Offline</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <a id="btnOpenYtExternal" href="#" target="_self" class="p-pill" style="display:none; text-decoration:none;">Abrir en YouTube ↗</a>
+          <button id="btnCC" class="p-pill" style="display:none;" onclick="toggleSubtitles()">CC: OFF</button>
+          <button id="btnKidLock" class="p-pill amber" onclick="enableKidLock()">🔒 Bloqueo niño</button>
+        </div>
+      </div>
+
+      <div id="playerBottom" class="player-bottom" onclick="event.stopPropagation()">
+        <div class="scrub-row">
+          <span id="tCur">00:00</span>
+          <input id="scrubber" type="range" min="0" max="1000" value="0" oninput="onScrub(this.value)" />
+          <span id="tDur">00:00</span>
+        </div>
+        <div class="transport-row">
+          <button id="btnAutoNext" class="p-pill green" onclick="toggleAutoNext()">↻ Auto-siguiente: ON</button>
+          <div class="transport-center">
+            <button class="t-btn" onclick="skip(-15)">↺ -15s</button>
+            <button id="btnPlay" class="t-play" onclick="togglePlay()">⏸</button>
+            <button class="t-btn" onclick="skip(15)">+15s ↻</button>
+          </div>
+          <button class="t-btn" onclick="playNext()">⏭ Siguiente</button>
+        </div>
+      </div>
+
+      <div id="kidLockBar" class="kid-lock-bar" onclick="event.stopPropagation()">
+        <button id="unlockBtn" class="unlock-btn" onclick="tapUnlock()">🔒 Toca 2 veces para desbloquear</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentTab = 'kids';
+    let videos = [];
+    let youtubeFavs = [];
+    let deviceStatus = { hasInternet: false, adminUrl: 'http://127.0.0.1:8080/admin' };
+
+    let activeVideo = null;
+    let isYoutubeMode = false;
+    let autoNext = true;
+    let subsEnabled = false;
+    let kidLocked = false;
+    let unlockTaps = 0;
+    let unlockTimer = null;
+    let hideControlsTimer = null;
+    let lastSavedSec = -1;
+
+    const videoEl = document.getElementById('videoEl');
+    const ytFrame = document.getElementById('ytFrame');
+    const playerOverlay = document.getElementById('playerOverlay');
+    const playerStage = document.getElementById('playerStage');
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      sec = Math.floor(sec);
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    function fmtMin(ms) {
+      const m = Math.max(1, Math.round((ms || 0) / 60000));
+      return `${m} min`;
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+
+    async function loadAll() {
+      try {
+        const [vRes, yRes, sRes] = await Promise.all([
+          fetch('/api/videos'),
+          fetch('/api/youtube'),
+          fetch('/api/status')
+        ]);
+        videos = await vRes.json();
+        youtubeFavs = await yRes.json();
+        deviceStatus = await sRes.json();
+        updateHeader();
+        render();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function updateHeader() {
+      const kids = videos.filter(v => v.category === 'kids');
+      const movies = videos.filter(v => v.category === 'movies');
+      document.getElementById('cntKids').textContent = kids.length;
+      document.getElementById('cntMovies').textContent = movies.length;
+
+      document.getElementById('tabKids').className = 'tab-btn' + (currentTab === 'kids' ? ' active-kids' : '');
+      document.getElementById('tabMovies').className = 'tab-btn' + (currentTab === 'movies' ? ' active-movies' : '');
+      document.getElementById('tabYoutube').className = 'tab-btn' + (currentTab === 'youtube' ? ' active-youtube' : '');
+
+      const pill = document.getElementById('netStatusPill');
+      if (deviceStatus.hasInternet) {
+        pill.className = 'status-pill';
+        pill.textContent = currentTab === 'youtube' ? '● Hotspot conectado' : '● Local + YouTube';
+      } else {
+        pill.className = 'status-pill offline';
+        pill.textContent = '● Offline listo';
+      }
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      updateHeader();
+      render();
+    }
+
+    function render() {
+      const el = document.getElementById('content');
+      if (currentTab === 'youtube') {
+        renderYoutubeTab(el);
+        return;
+      }
+
+      const items = videos.filter(v => v.category === currentTab);
+      if (items.length === 0) {
+        const label = currentTab === 'kids' ? 'Niño' : 'Películas';
+        el.innerHTML = `
+          <div class="empty-box">
+            <div class="empty-emoji">${currentTab === 'kids' ? '🧸' : '🎬'}</div>
+            <h2>Aún no hay videos en "${label}"</h2>
+            <p>Desde tu Pixel 7 Pro o computadora (en el mismo Wi-Fi), abre el Panel Admin para subir tus películas y caricaturas al Pixel 4 XL sin tocar su pantalla:</p>
+            <div class="url-chip">${esc(deviceStatus.adminUrl)}</div><br/>
+            <button class="action-btn" onclick="scanNow()">🔄 Escanear carpetas locales</button>
+            <a href="/admin" class="action-btn secondary" style="text-decoration:none; display:inline-block;">Abrir Panel Admin</a>
+          </div>
+        `;
+        return;
+      }
+
+      // Find most recently watched in-progress video
+      const resume = items
+        .filter(v => v.positionMs > 5000 && (v.durationMs <= 0 || v.positionMs < v.durationMs - 15000))
+        .sort((a, b) => (b.lastPlayedAt || 0) - (a.lastPlayedAt || 0))[0];
+
+      let html = '';
+      if (resume) {
+        const pct = resume.durationMs > 0 ? Math.min(100, Math.round((resume.positionMs / resume.durationMs) * 100)) : 0;
+        html += `
+          <div class="section-title">Continuar viendo</div>
+          <div class="resume-card" onclick="openVideo(${resume.id})">
+            <div class="resume-left">
+              <div class="resume-thumb">
+                ${resume.hasThumb ? `<img src="${resume.thumbUrl}" alt="">` : (currentTab === 'kids' ? '🧸' : '🎬')}
+              </div>
+              <div class="resume-info">
+                <div class="resume-title">${esc(resume.title)}</div>
+                <div class="resume-sub">Minuto ${fmtTime(resume.positionMs / 1000)}${resume.durationMs > 0 ? ' de ' + fmtMin(resume.durationMs) : ''}</div>
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              </div>
+            </div>
+            <button class="resume-btn">▶ Reanudar</button>
+          </div>
+        `;
+      }
+
+      html += `<div class="section-title">${currentTab === 'kids' ? 'Videos para el niño' : 'Tus películas y videos'}</div>`;
+      html += `<div class="grid">`;
+      for (const v of items) {
+        const pct = v.durationMs > 0 ? Math.min(100, Math.round((v.positionMs / v.durationMs) * 100)) : 0;
+        const thumbHtml = v.hasThumb
+          ? `<img src="${v.thumbUrl}" loading="lazy" alt="">`
+          : `<span>${currentTab === 'kids' ? '🧸' : '🎬'}</span>`;
+        html += `
+          <button class="card" onclick="openVideo(${v.id})">
+            <div class="card-thumb">
+              ${thumbHtml}
+              ${v.hasSubtitle ? `<span class="badge-top">CC</span>` : ''}
+              ${v.durationMs > 0 ? `<span class="badge-dur">${fmtMin(v.durationMs)}</span>` : ''}
+              ${pct > 1 ? `<div class="card-prog"><div style="width:${pct}%"></div></div>` : ''}
+            </div>
+            <div class="card-body">
+              <div class="card-title">${esc(v.title)}</div>
+              <div class="card-meta">${pct > 1 ? `Visto ${pct}% • Toca para seguir` : 'Offline • Listo'}</div>
+            </div>
+          </button>
+        `;
+      }
+      html += `</div>`;
+      el.innerHTML = html;
+    }
+
+    function renderYoutubeTab(el) {
+      if (!deviceStatus.hasInternet) {
+        el.innerHTML = `
+          <div class="empty-box">
+            <div class="empty-emoji">📡</div>
+            <h2>YouTube necesita internet</h2>
+            <p>Activa el <strong>Hotspot</strong> de tu Pixel 7 Pro para que el Pixel 4 XL se conecte automáticamente, o disfruta tus videos locales 100% offline.</p>
+            <button class="action-btn" onclick="loadAll()">🔄 Reintentar conexión</button>
+            <button class="action-btn secondary" onclick="setTab('kids')">🧸 Ir a videos offline</button>
+          </div>
+        `;
+        return;
+      }
+
+      let html = `
+        <div class="yt-banner">
+          <div>
+            <div class="yt-banner-title">YouTube en pantalla 8"</div>
+            <div style="font-size:13px; color:#fecaca; margin-top:2px;">Toca un favorito guardado o abre YouTube completo para buscar.</div>
+          </div>
+          <a href="https://m.youtube.com" class="yt-open-btn">▶ Abrir YouTube completo</a>
+        </div>
+        <div class="section-title">Accesos rápidos (sin teclado)</div>
+        <div class="grid">
+      `;
+      for (const fav of youtubeFavs) {
+        html += `
+          <button class="card" onclick="openYoutubeFavorite(${fav.id})">
+            <div class="card-thumb" style="background: linear-gradient(135deg, ${esc(fav.accent)}, #0f172a);">
+              <span>${esc(fav.emoji)}</span>
+              <span class="badge-top">${esc(fav.audience)}</span>
+              <span class="badge-dur">${esc(fav.kind)}</span>
+            </div>
+            <div class="card-body">
+              <div class="card-title">${esc(fav.title)}</div>
+              <div class="card-meta">Toca para abrir</div>
+            </div>
+          </button>
+        `;
+      }
+      html += `</div>`;
+      el.innerHTML = html;
+    }
+
+    async function scanNow() {
+      await fetch('/api/scan', { method: 'POST' });
+      await loadAll();
+    }
+
+    // =========================================================
+    // LOCAL VIDEO PLAYER
+    // =========================================================
+    function openVideo(id) {
+      const v = videos.find(x => x.id === id);
+      if (!v) return;
+      activeVideo = v;
+      isYoutubeMode = false;
+      kidLocked = false;
+      lastSavedSec = -1;
+
+      ytFrame.style.display = 'none';
+      ytFrame.src = 'about:blank';
+      videoEl.style.display = 'block';
+      document.getElementById('playerBottom').style.display = 'flex';
+      document.getElementById('btnOpenYtExternal').style.display = 'none';
+      document.getElementById('btnKidLock').style.display = 'inline-block';
+
+      // Clear previous tracks
+      while (videoEl.firstChild) videoEl.removeChild(videoEl.firstChild);
+
+      videoEl.src = v.mediaUrl;
+      if (v.hasSubtitle) {
+        const track = document.createElement('track');
+        track.kind = 'subtitles';
+        track.label = 'Español';
+        track.srclang = 'es';
+        track.src = v.subtitleUrl;
+        videoEl.appendChild(track);
+        document.getElementById('btnCC').style.display = 'inline-block';
+        subsEnabled = true;
+        document.getElementById('btnCC').textContent = 'CC: ON';
+        document.getElementById('btnCC').classList.add('active');
+      } else {
+        document.getElementById('btnCC').style.display = 'none';
+        subsEnabled = false;
+      }
+
+      document.getElementById('pTitle').textContent = v.title;
+      document.getElementById('pSub').textContent = (v.category === 'kids' ? '🧸 Niño' : '🎬 Película') + ' • Local Offline';
+      document.getElementById('kidLockBar').classList.remove('open');
+      playerStage.classList.remove('controls-hidden');
+      playerOverlay.classList.add('open');
+
+      videoEl.onloadedmetadata = () => {
+        const dur = videoEl.duration || (v.durationMs / 1000) || 0;
+        document.getElementById('tDur').textContent = fmtTime(dur);
+        if (v.positionMs > 4000 && (!dur || v.positionMs / 1000 < dur - 10)) {
+          videoEl.currentTime = v.positionMs / 1000;
+        }
+        applySubtitleTrackMode();
+        videoEl.play().catch(() => {});
+        scheduleHideControls();
+      };
+    }
+
+    function applySubtitleTrackMode() {
+      if (!videoEl.textTracks || videoEl.textTracks.length === 0) return;
+      videoEl.textTracks[0].mode = subsEnabled ? 'showing' : 'hidden';
+    }
+
+    function toggleSubtitles() {
+      subsEnabled = !subsEnabled;
+      applySubtitleTrackMode();
+      const btn = document.getElementById('btnCC');
+      btn.textContent = subsEnabled ? 'CC: ON' : 'CC: OFF';
+      btn.classList.toggle('active', subsEnabled);
+    }
+
+    function togglePlay() {
+      if (videoEl.paused) {
+        videoEl.play().catch(() => {});
+      } else {
+        videoEl.pause();
+      }
+      scheduleHideControls();
+    }
+
+    function skip(deltaSec) {
+      if (!isFinite(videoEl.duration)) return;
+      videoEl.currentTime = Math.max(0, Math.min(videoEl.duration, videoEl.currentTime + deltaSec));
+      saveProgressNow(true);
+      scheduleHideControls();
+    }
+
+    function onScrub(val) {
+      if (!isFinite(videoEl.duration)) return;
+      videoEl.currentTime = (val / 1000) * videoEl.duration;
+      scheduleHideControls();
+    }
+
+    function toggleAutoNext() {
+      autoNext = !autoNext;
+      const btn = document.getElementById('btnAutoNext');
+      btn.textContent = autoNext ? '↻ Auto-siguiente: ON' : '↻ Auto-siguiente: OFF';
+      btn.className = autoNext ? 'p-pill green' : 'p-pill';
+    }
+
+    function playNext() {
+      if (!activeVideo) return;
+      const list = videos.filter(v => v.category === activeVideo.category);
+      if (list.length <= 1) return;
+      const idx = list.findIndex(v => v.id === activeVideo.id);
+      const next = list[(idx + 1) % list.length];
+      saveProgressNow(true);
+      openVideo(next.id);
+    }
+
+    function saveProgressNow(force = false) {
+      if (!activeVideo || isYoutubeMode) return;
+      const curSec = Math.floor(videoEl.currentTime || 0);
+      if (!force && Math.abs(curSec - lastSavedSec) < 3) return;
+      lastSavedSec = curSec;
+      const durMs = isFinite(videoEl.duration) ? Math.floor(videoEl.duration * 1000) : activeVideo.durationMs;
+      const posMs = Math.floor((videoEl.currentTime || 0) * 1000);
+      activeVideo.positionMs = posMs;
+      activeVideo.lastPlayedAt = Date.now();
+      fetch(`/api/videos/${activeVideo.id}/progress`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ positionMs: posMs, durationMs: durMs })
+      }).catch(() => {});
+    }
+
+    videoEl.addEventListener('timeupdate', () => {
+      if (!isFinite(videoEl.duration)) return;
+      document.getElementById('tCur').textContent = fmtTime(videoEl.currentTime);
+      document.getElementById('tDur').textContent = fmtTime(videoEl.duration);
+      document.getElementById('scrubber').value = Math.round((videoEl.currentTime / videoEl.duration) * 1000);
+      saveProgressNow(false);
+    });
+    videoEl.addEventListener('play', () => {
+      document.getElementById('btnPlay').textContent = '⏸';
+    });
+    videoEl.addEventListener('pause', () => {
+      document.getElementById('btnPlay').textContent = '▶';
+      saveProgressNow(true);
+    });
+    videoEl.addEventListener('ended', () => {
+      if (activeVideo) {
+        fetch(`/api/videos/${activeVideo.id}/progress`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ positionMs: 0 })
+        }).catch(() => {});
+      }
+      if (autoNext) playNext();
+    });
+
+    // =========================================================
+    // YOUTUBE FAVORITE LAUNCHER (Embed for videos/playlists, direct for channels)
+    // =========================================================
+    function extractYoutubeEmbed(url) {
+      try {
+        const u = new URL(url);
+        const list = u.searchParams.get('list');
+        const v = u.searchParams.get('v');
+        if (v) return `https://www.youtube.com/embed/${encodeURIComponent(v)}?autoplay=1&rel=0`;
+        if (u.hostname.includes('youtu.be') && u.pathname.length > 1) {
+          const id = u.pathname.slice(1).split('/')[0];
+          return `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+        }
+        if (list) return `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=1`;
+      } catch (_) {}
+      return null;
+    }
+
+    function openYoutubeFavorite(id) {
+      const fav = youtubeFavs.find(x => x.id === id);
+      if (!fav) return;
+      const embedUrl = extractYoutubeEmbed(fav.url);
+      if (!embedUrl) {
+        // Channels & search pages open directly in m.youtube.com
+        window.location.href = fav.url;
+        return;
+      }
+      activeVideo = null;
+      isYoutubeMode = true;
+      kidLocked = false;
+      videoEl.pause();
+      videoEl.style.display = 'none';
+      ytFrame.style.display = 'block';
+      ytFrame.src = embedUrl;
+
+      document.getElementById('pTitle').textContent = fav.title;
+      document.getElementById('pSub').textContent = `YouTube (${fav.audience}) • Hotspot`;
+      document.getElementById('playerBottom').style.display = 'none';
+      document.getElementById('btnCC').style.display = 'none';
+      document.getElementById('btnKidLock').style.display = 'none';
+      const ext = document.getElementById('btnOpenYtExternal');
+      ext.href = fav.url;
+      ext.style.display = 'inline-block';
+
+      playerStage.classList.remove('controls-hidden');
+      playerOverlay.classList.add('open');
+    }
+
+    // =========================================================
+    // CONTROLS VISIBILITY & KID LOCK
+    // =========================================================
+    function scheduleHideControls() {
+      clearTimeout(hideControlsTimer);
+      if (isYoutubeMode || kidLocked || videoEl.paused) return;
+      hideControlsTimer = setTimeout(() => {
+        if (!videoEl.paused && !kidLocked) {
+          playerStage.classList.add('controls-hidden');
+        }
+      }, 4000);
+    }
+
+    function onStageTap() {
+      if (kidLocked || isYoutubeMode) return;
+      const hidden = playerStage.classList.toggle('controls-hidden');
+      if (!hidden) scheduleHideControls();
+    }
+
+    function enableKidLock() {
+      kidLocked = true;
+      unlockTaps = 0;
+      clearTimeout(hideControlsTimer);
+      playerStage.classList.add('controls-hidden');
+      document.getElementById('kidLockBar').classList.add('open');
+      document.getElementById('unlockBtn').textContent = '🔒 Toca 2 veces para desbloquear';
+    }
+
+    function tapUnlock() {
+      unlockTaps++;
+      if (unlockTaps === 1) {
+        document.getElementById('unlockBtn').textContent = '🔓 Toca 1 vez más…';
+        clearTimeout(unlockTimer);
+        unlockTimer = setTimeout(() => {
+          unlockTaps = 0;
+          document.getElementById('unlockBtn').textContent = '🔒 Toca 2 veces para desbloquear';
+        }, 2000);
+      } else {
+        kidLocked = false;
+        unlockTaps = 0;
+        clearTimeout(unlockTimer);
+        document.getElementById('kidLockBar').classList.remove('open');
+        playerStage.classList.remove('controls-hidden');
+        scheduleHideControls();
+      }
+    }
+
+    function closePlayer() {
+      saveProgressNow(true);
+      videoEl.pause();
+      videoEl.removeAttribute('src');
+      videoEl.load();
+      ytFrame.src = 'about:blank';
+      playerOverlay.classList.remove('open');
+      loadAll();
+    }
+
+    loadAll();
+    setInterval(async () => {
+      if (playerOverlay.classList.contains('open')) return;
+      try {
+        const res = await fetch('/api/status');
+        deviceStatus = await res.json();
+        updateHeader();
+      } catch (_) {}
+    }, 8000);
+  </script>
+</body>
+</html>

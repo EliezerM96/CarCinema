@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarCinema Admin — Pixel 4 XL</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --card: #131b2c;
+      --surface: #1b253b;
+      --border: rgba(255,255,255,0.10);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #2563eb;
+      --amber: #f59e0b;
+      --red: #dc2626;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.4;
+    }
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 20px; }
+    h2 { margin: 0 0 6px; font-size: 16px; }
+    .sub { font-size: 13px; color: var(--muted); margin: 0; }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: var(--blue);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn.secondary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn.red { background: var(--red); }
+    .btn.small { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 16px; font-weight: 800; margin-top: 4px; }
+    .bar {
+      width: 100%; height: 6px; background: rgba(255,255,255,0.12);
+      border-radius: 999px; overflow: hidden; margin-top: 8px;
+    }
+    .bar > div { height: 100%; background: var(--blue); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+    input[type=text], input[type=url], select, input[type=file] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .field { margin-top: 12px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .upload-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(16,185,129,0.12);
+      border: 1px solid rgba(16,185,129,0.35);
+      display: none;
+    }
+    .upload-box.show { display: block; }
+
+    .list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .item-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .thumb {
+      width: 68px; height: 42px;
+      border-radius: 9px;
+      background: #0f172a;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .item-title { font-size: 14px; font-weight: 700; word-break: break-word; }
+    .item-meta { font-size: 12px; color: var(--muted); }
+    .item-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .emoji-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .emoji-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 18px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .emoji-btn.active { border-color: #60a5fa; background: rgba(37,99,235,0.28); }
+
+    .toast {
+      position: fixed;
+      bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; border: 1px solid rgba(255,255,255,0.22);
+      color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; display: none; z-index: 50;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- HEADER & TELEMETRY -->
+    <section class="card">
+      <div class="header">
+        <div>
+          <h1>🎬 CarCinema — Panel Remoto (Pixel 4 XL)</h1>
+          <p class="sub">Administra tus películas, videos del niño y accesos de YouTube desde tu teléfono bueno o PC sin tocar la pantalla del Pixel 4 XL.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn secondary" onclick="scanFolders()">🔄 Escanear carpetas</button>
+          <a href="/" class="btn">🚗 Ver Pantalla 8"</a>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Almacenamiento Pixel 4 XL</div>
+          <div id="stStorage" class="stat-val">—</div>
+          <div class="bar"><div id="stStorageBar" style="width:0%"></div></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Batería y Temperatura</div>
+          <div id="stBattery" class="stat-val">—</div>
+          <div id="stTemp" class="stat-label" style="margin-top:4px;">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Biblioteca Local</div>
+          <div id="stCounts" class="stat-val">—</div>
+          <div id="stLibSize" class="stat-label" style="margin-top:4px;">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Dirección en el carro / Wi-Fi</div>
+          <div id="stIp" class="stat-val" style="font-size:14px;">—</div>
+          <div id="stNet" class="stat-label" style="margin-top:4px;">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UPLOAD + YOUTUBE FORMS -->
+    <div class="two-col">
+      <section class="card">
+        <h2>📤 Subir película o video al Pixel 4 XL</h2>
+        <p class="sub">Sube por Wi-Fi local (soporta .mp4, .mkv, .webm y subtítulo .srt opcional). La portada se genera sola.</p>
+
+        <form id="uploadForm" onsubmit="uploadVideo(event)">
+          <div class="field">
+            <label>Archivo de video (.mp4 recomendado para compatibilidad total)</label>
+            <input id="fileVideo" type="file" accept="video/*,.mkv,.mp4,.webm,.mov" required onchange="onVideoSelected()" />
+          </div>
+
+          <div class="field">
+            <label>Título para mostrar en la pantalla de 8"</label>
+            <input id="vidTitle" type="text" placeholder="Ej: Bluey: La Playa" required />
+          </div>
+
+          <div class="row field">
+            <div>
+              <label>Pestaña en el carro</label>
+              <select id="vidCat">
+                <option value="kids">🧸 Niño</option>
+                <option value="movies">🎬 Películas</option>
+              </select>
+            </div>
+            <div>
+              <label>Subtítulo .srt / .vtt (opcional)</label>
+              <input id="fileSub" type="file" accept=".srt,.vtt" />
+            </div>
+          </div>
+
+          <div id="uploadBox" class="upload-box">
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+              <span id="uploadLabel">Subiendo al Pixel 4 XL…</span>
+              <span id="uploadPct">0%</span>
+            </div>
+            <div class="bar"><div id="uploadBar" style="width:0%; background:#10b981;"></div></div>
+          </div>
+
+          <div class="field">
+            <button id="btnUpload" type="submit" class="btn" style="width:100%; justify-content:center;">
+              ⬆ Subir al catálogo del carro
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>▶️ Agregar acceso rápido de YouTube</h2>
+        <p class="sub">Pega un canal, lista o video para abrirlo con un solo toque en el Grand i10 (sin teclado).</p>
+
+        <form onsubmit="addYoutube(event)">
+          <div class="field">
+            <label>Nombre del botón</label>
+            <input id="ytTitle" type="text" placeholder="Ej: Bluey Español o Plim Plim" required />
+          </div>
+
+          <div class="field">
+            <label>URL de YouTube (canal, playlist o video)</label>
+            <input id="ytUrl" type="url" placeholder="https://m.youtube.com/@..." required />
+          </div>
+
+          <div class="row field">
+            <div>
+              <label>Para quién</label>
+              <select id="ytAudience">
+                <option value="Niño">🧸 Niño</option>
+                <option value="Míos">🎬 Míos</option>
+              </select>
+            </div>
+            <div>
+              <label>Tipo</label>
+              <select id="ytKind">
+                <option value="Canal">Canal</option>
+                <option value="Playlist">Playlist</option>
+                <option value="Video">Video</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Ícono del botón</label>
+            <div id="emojiRow" class="emoji-row">
+              <button type="button" class="emoji-btn active" onclick="pickEmoji(this,'🐶')">🐶</button>
+              <button type="button" class="emoji-btn" onclick="pickEmoji(this,'🎵')">🎵</button>
+              <button type="button" class="emoji-btn" onclick="pickEmoji(this,'🎈')">🎈</button>
+              <button type="button" class="emoji-btn" onclick="pickEmoji(this,'🚗')">🚗</button>
+              <button type="button" class="emoji-btn" onclick="pickEmoji(this,'📱')">📱</button>
+              <button type="button" class="emoji-btn" onclick="pickEmoji(this,'🎬')">🎬</button>
+              <button type="button" class="emoji-btn" onclick="pickEmoji(this,'🦖')">🦖</button>
+              <button type="button" class="emoji-btn" onclick="pickEmoji(this,'▶️')">▶️</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <button type="submit" class="btn red" style="width:100%; justify-content:center;">
+              + Guardar botón de YouTube
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- LOCAL LIBRARY MANAGER -->
+    <section class="card">
+      <div class="header">
+        <div>
+          <h2>📚 Videos locales en el Pixel 4 XL</h2>
+          <p class="sub">Cambia entre Niño / Películas, renombra, reinicia progreso o elimina archivos.</p>
+        </div>
+      </div>
+      <div id="videoList" class="list"></div>
+    </section>
+
+    <!-- YOUTUBE FAVORITES MANAGER -->
+    <section class="card">
+      <h2>⭐ Accesos rápidos de YouTube guardados</h2>
+      <div id="ytList" class="list"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let selectedEmoji = '🐶';
+    let videos = [];
+    let ytList = [];
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+    function fmtBytes(b) {
+      if (!b || b <= 0) return '0 MB';
+      if (b >= 1024 * 1024 * 1024) return (b / (1024*1024*1024)).toFixed(2) + ' GB';
+      return Math.round(b / (1024*1024)) + ' MB';
+    }
+    function fmtMin(ms) {
+      if (!ms || ms <= 0) return '—';
+      return Math.max(1, Math.round(ms / 60000)) + ' min';
+    }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.style.display = 'none', 2600);
+    }
+
+    function pickEmoji(btn, e) {
+      selectedEmoji = e;
+      document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function onVideoSelected() {
+      const f = document.getElementById('fileVideo').files[0];
+      if (!f) return;
+      const titleInput = document.getElementById('vidTitle');
+      if (!titleInput.value.trim()) {
+        titleInput.value = f.name.replace(/\.[^.]+$/, '').replace(/[._]+/g, ' ').trim();
+      }
+    }
+
+    async function refreshAll() {
+      const [sRes, vRes, yRes] = await Promise.all([
+        fetch('/api/status'),
+        fetch('/api/videos'),
+        fetch('/api/youtube')
+      ]);
+      const st = await sRes.json();
+      videos = await vRes.json();
+      ytList = await yRes.json();
+
+      const used = Math.max(0, st.totalBytes - st.freeBytes);
+      const pct = st.totalBytes > 0 ? Math.round((used / st.totalBytes) * 100) : 0;
+      document.getElementById('stStorage').textContent = `${fmtBytes(st.freeBytes)} libres`;
+      document.getElementById('stStorageBar').style.width = `${pct}%`;
+
+      document.getElementById('stBattery').textContent =
+        (st.batteryPercent >= 0 ? `${st.batteryPercent}%` : '—') + (st.isCharging ? ' ⚡ Cargando' : '');
+      document.getElementById('stTemp').textContent = `Temperatura: ${Number(st.batteryTempC || 0).toFixed(1)} °C`;
+
+      document.getElementById('stCounts').textContent = `${st.videoCount} videos (${st.kidsCount} Niño • ${st.moviesCount} Pelis)`;
+      document.getElementById('stLibSize').textContent = `Ocupan ${fmtBytes(st.libraryBytes)}`;
+
+      document.getElementById('stIp').textContent = `${st.ipAddress}:${st.port}`;
+      document.getElementById('stNet').textContent = st.hasInternet ? 'Internet / Hotspot: Activo' : 'Modo Offline (sin internet)';
+
+      renderVideos();
+      renderYoutube();
+    }
+
+    function renderVideos() {
+      const el = document.getElementById('videoList');
+      if (videos.length === 0) {
+        el.innerHTML = '<div class="sub">Todavía no hay videos subidos. Usa el formulario de arriba para cargar el primero.</div>';
+        return;
+      }
+      el.innerHTML = videos.map(v => `
+        <div class="item">
+          <div class="item-left">
+            <div class="thumb">${v.hasThumb ? `<img src="${v.thumbUrl}">` : (v.category === 'kids' ? '🧸' : '🎬')}</div>
+            <div style="min-width:0;">
+              <div class="item-title">${esc(v.title)}</div>
+              <div class="item-meta">
+                ${v.category === 'kids' ? '🧸 Niño' : '🎬 Películas'} • ${fmtMin(v.durationMs)} • ${fmtBytes(v.sizeBytes)}
+                ${v.hasSubtitle ? ' • CC listo' : ''}
+                ${v.positionMs > 5000 ? ` • Pausado en ${Math.floor(v.positionMs/60000)}m` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="btn secondary small" onclick="toggleCat(${v.id}, '${v.category}')">
+              ${v.category === 'kids' ? 'Mover a Películas' : 'Mover a Niño'}
+            </button>
+            <button class="btn secondary small" onclick="renameVideo(${v.id}, '${esc(v.title).replace(/'/g,"\\'")}')">✏️</button>
+            ${v.positionMs > 0 ? `<button class="btn secondary small" onclick="resetProg(${v.id})">↺ 0:00</button>` : ''}
+            <button class="btn red small" onclick="deleteVideo(${v.id})">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderYoutube() {
+      const el = document.getElementById('ytList');
+      if (ytList.length === 0) {
+        el.innerHTML = '<div class="sub">Sin accesos rápidos guardados.</div>';
+        return;
+      }
+      el.innerHTML = ytList.map(y => `
+        <div class="item">
+          <div class="item-left">
+            <div class="thumb" style="background:${esc(y.accent)};">${esc(y.emoji)}</div>
+            <div style="min-width:0;">
+              <div class="item-title">${esc(y.title)}</div>
+              <div class="item-meta">${esc(y.audience)} • ${esc(y.kind)} • ${esc(y.url)}</div>
+            </div>
+          </div>
+          <button class="btn red small" onclick="deleteYt(${y.id})">Eliminar</button>
+        </div>
+      `).join('');
+    }
+
+    function uploadVideo(e) {
+      e.preventDefault();
+      const file = document.getElementById('fileVideo').files[0];
+      const subFile = document.getElementById('fileSub').files[0];
+      const title = document.getElementById('vidTitle').value.trim();
+      const cat = document.getElementById('vidCat').value;
+      if (!file) return;
+
+      const box = document.getElementById('uploadBox');
+      const bar = document.getElementById('uploadBar');
+      const pctEl = document.getElementById('uploadPct');
+      const lbl = document.getElementById('uploadLabel');
+      const btn = document.getElementById('btnUpload');
+
+      box.classList.add('show');
+      btn.disabled = true;
+      btn.textContent = 'Subiendo…';
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/upload');
+      xhr.setRequestHeader('X-Filename', encodeURIComponent(file.name));
+      xhr.setRequestHeader('X-Title', encodeURIComponent(title));
+      xhr.setRequestHeader('X-Category', cat);
+
+      xhr.upload.onprogress = (ev) => {
+        if (!ev.lengthComputable) return;
+        const pct = Math.round((ev.loaded / ev.total) * 100);
+        bar.style.width = pct + '%';
+        pctEl.textContent = pct + '%';
+        lbl.textContent = `Subiendo ${fmtBytes(ev.loaded)} / ${fmtBytes(ev.total)}…`;
+      };
+
+      xhr.onload = async () => {
+        try {
+          if (xhr.status !== 200) throw new Error('Error ' + xhr.status);
+          const created = JSON.parse(xhr.responseText);
+          if (subFile && created.id) {
+            lbl.textContent = 'Subiendo subtítulo…';
+            await fetch(`/api/videos/${created.id}/subtitle`, {
+              method: 'POST',
+              headers: { 'X-Filename': encodeURIComponent(subFile.name) },
+              body: subFile
+            });
+          }
+          toast('¡Video guardado en el Pixel 4 XL!');
+          document.getElementById('uploadForm').reset();
+          await refreshAll();
+        } catch (err) {
+          toast('Error al subir: ' + err.message);
+        } finally {
+          box.classList.remove('show');
+          bar.style.width = '0%';
+          btn.disabled = false;
+          btn.textContent = '⬆ Subir al catálogo del carro';
+        }
+      };
+      xhr.onerror = () => {
+        toast('Error de conexión al subir');
+        box.classList.remove('show');
+        btn.disabled = false;
+        btn.textContent = '⬆ Subir al catálogo del carro';
+      };
+      xhr.send(file);
+    }
+
+    async function addYoutube(e) {
+      e.preventDefault();
+      const title = document.getElementById('ytTitle').value.trim();
+      const url = document.getElementById('ytUrl').value.trim();
+      const audience = document.getElementById('ytAudience').value;
+      const kind = document.getElementById('ytKind').value;
+      const accent = audience === 'Niño' ? '#d97706' : '#dc2626';
+
+      const res = await fetch('/api/youtube', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, url, audience, kind, emoji: selectedEmoji, accent })
+      });
+      if (res.ok) {
+        document.getElementById('ytTitle').value = '';
+        document.getElementById('ytUrl').value = '';
+        toast('Botón de YouTube guardado');
+        refreshAll();
+      }
+    }
+
+    async function toggleCat(id, cur) {
+      const next = cur === 'kids' ? 'movies' : 'kids';
+      await fetch(`/api/videos/${id}/update`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category: next })
+      });
+      refreshAll();
+    }
+
+    async function renameVideo(id, oldTitle) {
+      const next = prompt('Nuevo título:', oldTitle);
+      if (!next || !next.trim()) return;
+      await fetch(`/api/videos/${id}/update`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: next.trim() })
+      });
+      refreshAll();
+    }
+
+    async function resetProg(id) {
+      await fetch(`/api/videos/${id}/update`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resetProgress: true })
+      });
+      toast('Progreso reiniciado');
+      refreshAll();
+    }
+
+    async function deleteVideo(id) {
+      if (!confirm('¿Eliminar este video del Pixel 4 XL?')) return;
+      await fetch(`/api/videos/${id}`, { method: 'DELETE' });
+      toast('Video eliminado');
+      refreshAll();
+    }
+
+    async function deleteYt(id) {
+      await fetch(`/api/youtube/${id}`, { method: 'DELETE' });
+      toast('Acceso eliminado');
+      refreshAll();
+    }
+
+    async function scanFolders() {
+      const res = await fetch('/api/scan', { method: 'POST' });
+      const data = await res.json();
+      toast(`Escaneo listo (${data.added || 0} nuevos)`);
+      refreshAll();
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
